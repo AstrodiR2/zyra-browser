@@ -1,0 +1,10 @@
+# APKs and build artifacts are published as GitHub Release assets, never committed
+*.apk
+*.apk.mapping
+*.zip
+*.symbols
+build/
+out/
+depot_tools/
+chromium/
+.ccache/

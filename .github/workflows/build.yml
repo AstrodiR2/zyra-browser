@@ -1,0 +1,54 @@
+name: Build Zyra Browser (arm64)
+
+# Chromium is too large for free GitHub-hosted runners (~100 GB disk, hours of CPU).
+# This workflow is written for a SELF-HOSTED runner (or a large paid runner).
+# It is based on Cromite's own build approach: fetch Chromium source via depot_tools,
+# apply Cromite patches, then apply our patches/ on top, then build the arm64 APK.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-arm64:
+    # Change to your self-hosted runner label once provisioned.
+    runs-on: self-hosted
+    timeout-minutes: 1440
+
+    steps:
+      - name: Checkout this repo (patches + config)
+        uses: actions/checkout@v4
+
+      - name: Cache Chromium build (ccache)
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: cromite-arm64-${{ hashFiles('patches/**') }}
+          restore-keys: cromite-arm64-
+
+      - name: Fetch Cromite + Chromium source
+        run: |
+          # depot_tools + Cromite bootstrap. See Cromite's build docs:
+          # https://github.com/uazo/cromite/tree/master/build
+          echo "TODO: clone depot_tools, sync Chromium at the Cromite-pinned revision,"
+          echo "then apply Cromite's patch series."
+
+      - name: Apply Zyra patches (extensions, debloat, UI)
+        run: |
+          echo "TODO: apply everything under patches/ on top of Cromite."
+          echo "  - patches/extensions/  <- ported Kiwi extensions patch set (MV2 kept)"
+          echo "  - patches/debloat/"
+          echo "  - patches/ui/          <- bottom URL bar, gestures"
+
+      - name: Build arm64 APK
+        run: |
+          echo "TODO: gn gen with target_cpu=\"arm64\", enable_extensions=true; autoninja chrome_public_apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zyra-arm64-apk
+          path: out/**/ChromePublic.apk
+          if-no-files-found: warn
